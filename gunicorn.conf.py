@@ -1,13 +1,18 @@
 """Gunicorn config (env-driven). Sizing guidance: workers ~= (2 x CPU) + 1; threads for I/O-bound provider calls."""
 
-import multiprocessing
 import os
 
+
+def _int_env(name: str, default: int) -> int:
+    value = os.environ.get(name, "").strip()
+    return int(value) if value else default
+
+
 bind = f"0.0.0.0:{os.environ.get('PORT', '8000')}"
-workers = int(os.environ.get("WEB_CONCURRENCY", (multiprocessing.cpu_count() * 2) + 1))
-threads = int(os.environ.get("GUNICORN_THREADS", "2"))
+workers = _int_env("WEB_CONCURRENCY", 1)
+threads = _int_env("GUNICORN_THREADS", 2)
 worker_class = "gthread"
-timeout = int(os.environ.get("GUNICORN_TIMEOUT", "30"))
+timeout = _int_env("GUNICORN_TIMEOUT", 30)
 graceful_timeout = 30
 keepalive = 5
 max_requests = 1000  # recycle workers to bound memory growth
