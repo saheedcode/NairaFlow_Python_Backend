@@ -1,0 +1,47 @@
+# Local stack: docker compose up --build   (app on :8000). Production uses real env vars, not this file.
+x-app: &app
+  build: .
+  env_file: [.env]
+  environment:
+    DATABASE_URL: mysql://nairaflow:nairaflow@db:3306/nairaflow
+    REDIS_URL: redis://redis:6379/0
+    DJANGO_ENV: local
+    ALLOWED_HOSTS: localhost,127.0.0.1
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_started}
+
+services:
+  db:
+    image: mysql:8.0
+    command: --transaction-isolation=READ-COMMITTED --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: nairaflow
+      MYSQL_USER: nairaflow
+      MYSQL_PASSWORD: nairaflow
+      MYSQL_ROOT_PASSWORD: root
+    ports: ["3307:3306"]
+    volumes: [dbdata:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+  app:
+    <<: *app
+    command: sh -c "python manage.py migrate && gunicorn config.wsgi:application -c gunicorn.conf.py"
+    ports: ["8000:8000"]
+  worker:
+    <<: *app
+    command: celery -A config worker -l info
+  beat:
+    <<: *app
+    command: celery -A config beat -l info
+  mailhog:
+    image: mailhog/mailhog
+    profiles: ["mail"]
+    ports: ["8025:8025"]
+
+volumes:
+  dbdata:

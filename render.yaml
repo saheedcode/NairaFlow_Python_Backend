@@ -1,0 +1,49 @@
+services:
+  - type: keyvalue
+    name: nairaflow-cache
+    plan: free
+    region: oregon
+    ipAllowList: []
+  - type: web
+    name: nairaflow-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz/
+    dockerCommand: sh -c "python manage.py migrate --noinput && exec gunicorn config.wsgi:application -c gunicorn.conf.py"
+    envVars:
+      - key: DJANGO_ENV
+        value: production
+      - key: SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_HOSTS
+        value: nairaflow-api.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://nairaflow-web.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://nairaflow-web.onrender.com
+      - key: FRONTEND_URL
+        value: https://nairaflow-web.onrender.com
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: nairaflow-cache
+          property: connectionString
+      - key: EMAIL_PROVIDER
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: NairaFlow
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: GUNICORN_THREADS
+        value: "2"
