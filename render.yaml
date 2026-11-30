@@ -21,7 +21,7 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: ALLOWED_HOSTS
-        value: nairaflow-python-backend.onrender.com
+        value: nairaflow-python-backend-2.onrender.com
       - key: CORS_ALLOWED_ORIGINS
         value: https://nairaflow-web.onrender.com
       - key: CSRF_TRUSTED_ORIGINS
