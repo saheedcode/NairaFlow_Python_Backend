@@ -219,12 +219,19 @@ def test_password_reset_confirm_changes_password_and_blacklists_refresh_tokens()
     )
 
     assert response.status_code == 200, response.content
+    assert response.data["detail"] == "Password reset successful. You are now signed in."
+    assert response.data["user"]["email"] == user.email
+    assert response.data["access"] and response.data["refresh"]
     user.refresh_from_db()
     assert user.check_password("New!Password123")
     assert BlacklistedToken.objects.filter(token__user=user).exists()
     assert not default_token_generator.check_token(user, token)
     with pytest.raises(TokenError):
         RefreshToken(str(refresh))
+
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
+    assert client.get("/api/v1/auth/me/").status_code == 200
 
 
 def test_password_reset_confirm_rejects_mismatched_passwords():

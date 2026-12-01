@@ -41,6 +41,8 @@ def test_password_reset_email_sends_brevo_api_payload():
     assert payload["sender"] == {"name": "NairaFlow", "email": "no-reply@example.test"}
     assert payload["to"] == [{"email": "user@example.test", "name": "Example User"}]
     assert "https://app.example.test/reset-password?uid=MQ&token=reset-token" in payload["textContent"]
+    assert "Reset your password" in payload["htmlContent"]
+    assert "expires in one hour" in payload["htmlContent"]
 
 
 @override_settings(

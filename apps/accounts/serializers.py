@@ -22,6 +22,10 @@ class TokenPairResponseSerializer(serializers.Serializer):
     refresh = serializers.CharField()
 
 
+class PasswordResetConfirmResponseSerializer(TokenPairResponseSerializer):
+    detail = serializers.CharField()
+
+
 class GoogleLoginSerializer(serializers.Serializer):
     id_token = serializers.CharField(write_only=True, trim_whitespace=False, max_length=8192)
 

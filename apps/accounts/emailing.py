@@ -20,16 +20,34 @@ def send_password_reset_email(*, email: str, name: str, uid: str, token: str) ->
     reset_url = f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?{urlencode({'uid': uid, 'token': token})}"
     subject = "Reset your NairaFlow password"
     text_body = (
-        f"Hello {name},\n\nUse the link below to reset your NairaFlow password. "
-        f"It expires in one hour and can only be used once.\n\n{reset_url}\n\n"
-        "If you did not request this, you can ignore this email."
+        f"Hello {name},\n\nWe received a request to reset the password for your NairaFlow account.\n\n"
+        f"Reset your password using this secure link:\n{reset_url}\n\n"
+        "This link expires in one hour and can only be used once. If you did not request a reset, "
+        "you can safely ignore this email. Your password will not change.\n\nNairaFlow Support"
     )
     html_body = (
-        f"<p>Hello {escape(name)},</p>"
-        "<p>Use the link below to reset your NairaFlow password. "
-        "It expires in one hour and can only be used once.</p>"
-        f'<p><a href="{escape(reset_url, quote=True)}">Reset your password</a></p>'
-        "<p>If you did not request this, you can ignore this email.</p>"
+        '<!doctype html><html><body style="margin:0;padding:0;background:#f2f5f4;color:#172321;'
+        'font-family:Arial,Helvetica,sans-serif">'
+        '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" '
+        'style="background:#f2f5f4;padding:32px 12px"><tr><td align="center">'
+        '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" '
+        'style="max-width:560px;background:#ffffff;border:1px solid #dce5e2;border-radius:8px">'
+        '<tr><td style="padding:28px 32px 12px;font-size:20px;font-weight:bold;color:#126b5b">NairaFlow</td></tr>'
+        '<tr><td style="padding:12px 32px 32px">'
+        '<h1 style="margin:0 0 16px;font-size:24px;line-height:1.3;color:#172321">Reset your password</h1>'
+        f'<p style="margin:0 0 16px;font-size:16px;line-height:1.6">Hello {escape(name)},</p>'
+        '<p style="margin:0 0 24px;font-size:16px;line-height:1.6">We received a request to reset the password '
+        'for your NairaFlow account. Use the button below to choose a new password.</p>'
+        f'<p style="margin:0 0 24px"><a href="{escape(reset_url, quote=True)}" '
+        'style="display:inline-block;padding:13px 22px;background:#126b5b;color:#ffffff;text-decoration:none;'
+        'font-size:16px;font-weight:bold;border-radius:4px">Reset password</a></p>'
+        '<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#4e5e5a">'
+        'This secure link expires in one hour and can only be used once.</p>'
+        '<p style="margin:0;font-size:14px;line-height:1.6;color:#4e5e5a">If you did not request this, '
+        'ignore this email. Your password will not change.</p>'
+        '</td></tr><tr><td style="padding:18px 32px;border-top:1px solid #e8eeec;font-size:12px;'
+        'line-height:1.5;color:#687874">NairaFlow Support</td></tr>'
+        '</table></td></tr></table></body></html>'
     )
 
     if settings.EMAIL_PROVIDER == "console":

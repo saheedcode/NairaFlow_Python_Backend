@@ -67,7 +67,7 @@ All eight routes are under `/api/v1/auth/`.
 | `POST auth/logout/` | Bearer access token | `{ "refresh": string }` | `204` with no body. The refresh token must belong to the authenticated user and is blacklisted. |
 | `GET auth/me/` | Bearer access token | None | `200`: `PublicUser`. |
 | `POST auth/password-reset/` | Public | `{ "email": string }` | `202`: generic response whether or not an account exists. Sends a reset link for an active account. Throttled to 5 requests/hour. |
-| `POST auth/password-reset/confirm/` | Public | `{ "uid": string, "token": string, "password": string, "password_confirm": string }` | `200` with a detail message. Reset link expires after one hour and is single-use. Existing refresh tokens are blacklisted; current access tokens remain valid until expiry (10 minutes). |
+| `POST auth/password-reset/confirm/` | Public | `{ "uid": string, "token": string, "password": string, "password_confirm": string }` | `200`: `{ "detail", "user": PublicUser, "access": string, "refresh": string }`. Reset link expires after one hour and is single-use. Existing refresh tokens are blacklisted; the response contains a fresh token pair for immediate sign-in. |
 
 `PublicUser` is:
 
@@ -242,7 +242,7 @@ Password reset:
 - Add a reset form that reads uid and token from /reset-password?uid=...&token=...
 - Submit POST /api/v1/auth/password-reset/confirm/ with
   { "uid", "token", "password", "password_confirm" }.
-- Show backend validation errors. On success, clear the session and send the user to login; do not assume they are logged in.
+- Show backend validation errors. On success, replace the current in-memory token pair with the returned `access` and `refresh`, update the user from the response, and sign the user in without another login step.
 
 Also align existing auth with the guide: login uses email/password; registration includes password_confirm; refresh and logout send the refresh token in JSON. Keep tokens in memory, handle refresh-token rotation, and never store tokens in browser storage.
 

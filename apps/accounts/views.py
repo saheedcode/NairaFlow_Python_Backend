@@ -26,6 +26,7 @@ from .serializers import (
     DetailResponseSerializer,
     GoogleLoginSerializer,
     LogoutRequestSerializer,
+    PasswordResetConfirmResponseSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
     PublicUserSerializer,
@@ -212,7 +213,7 @@ class PasswordResetConfirmView(APIView):
 
     @extend_schema(
         request=PasswordResetConfirmSerializer,
-        responses={200: DetailResponseSerializer},
+        responses={200: PasswordResetConfirmResponseSerializer},
         tags=["Authentication"],
     )
     def post(self, request):
@@ -224,4 +225,12 @@ class PasswordResetConfirmView(APIView):
             user.save(update_fields=["password"])
             for outstanding in OutstandingToken.objects.filter(user=user):
                 BlacklistedToken.objects.get_or_create(token=outstanding)
-        return Response({"detail": "Password has been reset. Sign in with your new password."})
+            refresh = RefreshToken.for_user(user)
+        return Response(
+            {
+                "detail": "Password reset successful. You are now signed in.",
+                "user": PublicUserSerializer(user).data,
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+            }
+        )
