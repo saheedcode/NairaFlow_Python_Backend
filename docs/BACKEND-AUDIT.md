@@ -85,3 +85,7 @@ Part 1: app skeletons incl. empty `apps.kyc`; Part 19: wallets/outflow functions
 
 - Email: `admin@nairaflow.local`
 - Password: `Ad!D2E5DC8C03F4FAD3251F2D80`    is this my login detail to earning dashbaord
+
+
+
+Ug06pKrSylFZjOKV/ILQAMKqC7u3Th8KcNqTABjc3+o=

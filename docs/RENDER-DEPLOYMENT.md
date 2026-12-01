@@ -54,6 +54,22 @@ also update `VITE_API_URL` on the frontend and redeploy it.
 6. Test `/healthz/`, `/readyz/`, then complete a real Google sign-in in the
    deployed frontend.
 
+## Initial admin on the free plan
+
+Render Free web services do not provide Shell access. To create the first
+admin, add these temporary environment variables to the backend service:
+
+- `BOOTSTRAP_ADMIN_EMAIL`: an email address you control
+- `BOOTSTRAP_ADMIN_FULL_NAME`: the admin's name
+- `BOOTSTRAP_ADMIN_PASSWORD`: a unique strong password
+
+Save the variables to trigger a deploy. After migrations, startup creates the
+superuser if no account with that email exists. Confirm the startup log reports
+success, then remove all three variables and redeploy. The admin account
+remains in the database; the bootstrap command does not change existing users.
+Sign in at `/admin/` on the deployed API. Never commit these values or share
+them in chat.
+
 ## Demo-tier warning
 
 Both Blueprints use Render's free tier for testing. Free web services can spin

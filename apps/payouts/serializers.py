@@ -97,6 +97,26 @@ class EarningsSummarySerializer(serializers.Serializer):
     in_flight_kobo = serializers.IntegerField()
 
 
+class EarningsTrendPointSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    settled_kobo = serializers.IntegerField()
+
+
+class EarningsSettlementSerializer(serializers.Serializer):
+    reference = serializers.CharField()
+    description = serializers.CharField(allow_blank=True)
+    amount_kobo = serializers.IntegerField()
+    created_at = serializers.DateTimeField()
+
+
+class EarningsDashboardSerializer(serializers.Serializer):
+    summary = EarningsSummarySerializer()
+    period_days = serializers.IntegerField()
+    daily_trend = EarningsTrendPointSerializer(many=True)
+    recent_settlements = EarningsSettlementSerializer(many=True)
+    recent_withdrawals = BankWithdrawalSerializer(many=True)
+
+
 class BeneficiaryReviewSerializer(serializers.Serializer):
     decision = serializers.ChoiceField(choices=(BankBeneficiary.Status.ACTIVE, BankBeneficiary.Status.REJECTED))
     reason = serializers.CharField(max_length=255, allow_blank=False)

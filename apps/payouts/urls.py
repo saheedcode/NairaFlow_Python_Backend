@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     AdminBeneficiariesView,
     AdminEarningsView,
+    AdminEarningsDashboardView,
     AdminEarningsWithdrawalApproveView,
     AdminEarningsWithdrawalDetailView,
     AdminEarningsWithdrawalRejectView,
@@ -29,6 +30,7 @@ urlpatterns = [
         name="customer-withdrawal-receipt",
     ),
     path("admin/earnings/", AdminEarningsView.as_view(), name="admin-earnings"),
+    path("admin/earnings/dashboard/", AdminEarningsDashboardView.as_view(), name="admin-earnings-dashboard"),
     path("admin/earnings/beneficiaries/", AdminBeneficiariesView.as_view(), name="admin-earnings-beneficiaries"),
     path("admin/earnings/withdrawals/", AdminEarningsWithdrawalsView.as_view(), name="admin-earnings-withdrawals"),
     path(

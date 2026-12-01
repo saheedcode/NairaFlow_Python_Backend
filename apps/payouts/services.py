@@ -4,10 +4,12 @@ import logging
 import re
 import uuid
 from dataclasses import dataclass
+from datetime import timedelta
 
 from django.contrib.auth.hashers import check_password
 from django.db import IntegrityError, transaction
-from django.db.models import Sum
+from django.db.models import BigIntegerField, Case, F, Prefetch, Q, Sum, When
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
@@ -15,7 +17,7 @@ from apps.accounts.models import User
 from apps.kyc.limits import LimitService
 from apps.kyc.models import KYCProfile
 from apps.ledger.exceptions import AccountFrozenError, InsufficientFundsError
-from apps.ledger.models import Account, JournalLine
+from apps.ledger.models import Account, JournalEntry, JournalLine
 from apps.ledger.services import LedgerService, reverse_entry
 from apps.payments.models import SystemSetting
 from apps.payments.pricing_math import InvalidKobo, require_kobo
@@ -696,4 +698,84 @@ def earnings_summary() -> dict:
         "withdrawn_kobo": int(withdrawn),
         "in_flight_kobo": int(in_flight),
         "settled_kobo": int(available.cached_balance) + int(in_flight) + int(withdrawn),
+    }
+
+
+def earnings_dashboard() -> dict:
+    available = _system_account("SYS-COMMISSION-AVAILABLE")
+    today = timezone.localdate()
+    start_date = today - timedelta(days=29)
+    commission_lines = JournalLine.objects.filter(
+        account=available,
+        created_at__date__gte=start_date,
+        entry__created_at__date__lte=today,
+    ).filter(
+        Q(
+            entry__transaction_type="commission_settlement",
+            direction=JournalLine.Direction.CREDIT,
+        )
+        | Q(
+            entry__transaction_type="reversal",
+            entry__reverses__transaction_type="commission_settlement",
+            direction=JournalLine.Direction.DEBIT,
+        )
+    )
+    daily_totals = {
+        row["day"]: int(row["total"] or 0)
+        for row in commission_lines.annotate(day=TruncDate("created_at"))
+        .values("day")
+        .annotate(
+            total=Sum(
+                Case(
+                    When(direction=JournalLine.Direction.CREDIT, then=F("amount")),
+                    default=-F("amount"),
+                    output_field=BigIntegerField(),
+                )
+            )
+        )
+    }
+    daily_trend = [
+        {
+            "date": start_date + timedelta(days=offset),
+            "settled_kobo": daily_totals.get(start_date + timedelta(days=offset), 0),
+        }
+        for offset in range(30)
+    ]
+    recent_settlements = (
+        JournalEntry.objects.filter(
+            transaction_type="commission_settlement",
+            lines__account=available,
+            lines__direction=JournalLine.Direction.CREDIT,
+        )
+        .order_by("-created_at", "-id")
+        .prefetch_related(
+            Prefetch(
+                "lines",
+                queryset=JournalLine.objects.filter(
+                    account=available,
+                    direction=JournalLine.Direction.CREDIT,
+                ),
+                to_attr="commission_lines",
+            )
+        )
+        .distinct()[:10]
+    )
+    recent_settlements_data = [
+        {
+            "reference": entry.reference,
+            "description": entry.description,
+            "amount_kobo": sum(line.amount for line in entry.commission_lines),
+            "created_at": entry.created_at,
+        }
+        for entry in recent_settlements
+    ]
+    recent_withdrawals = BankWithdrawal.objects.filter(
+        flow=BankWithdrawal.Flow.ADMIN_EARNINGS,
+    ).select_related("beneficiary", "requester").order_by("-created_at", "-id")[:10]
+    return {
+        "summary": earnings_summary(),
+        "period_days": 30,
+        "daily_trend": daily_trend,
+        "recent_settlements": recent_settlements_data,
+        "recent_withdrawals": list(recent_withdrawals),
     }

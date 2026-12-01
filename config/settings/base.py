@@ -212,7 +212,7 @@ LOGGING = {
 }
 
 # --- Sentry (optional) ---------------------------------------------------------------------------------------------
-SENTRY_DSN = env.str("SENTRY_DSN", "")
+SENTRY_DSN = env.str("SENTRY_DSN", "").strip()
 if SENTRY_DSN:
     import sentry_sdk
 

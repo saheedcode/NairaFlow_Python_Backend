@@ -22,6 +22,7 @@ from .serializers import (
     BeneficiaryReviewSerializer,
     BeneficiarySerializer,
     CustomerWithdrawalInputSerializer,
+    EarningsDashboardSerializer,
     EarningsSummarySerializer,
     WebhookAckSerializer,
     WithdrawalQuoteSerializer,
@@ -30,6 +31,7 @@ from .services import (
     approve_admin_earnings_withdrawal,
     create_admin_earnings_withdrawal,
     create_customer_withdrawal,
+    earnings_dashboard,
     earnings_summary,
     list_banks,
     provision_bank_beneficiary,
@@ -257,6 +259,14 @@ class AdminEarningsView(APIView):
     @extend_schema(responses=EarningsSummarySerializer, tags=["Admin earnings"])
     def get(self, request):
         return Response(earnings_summary())
+
+
+class AdminEarningsDashboardView(APIView):
+    permission_classes = (IsAuthenticated, IsAdminRole)
+
+    @extend_schema(responses=EarningsDashboardSerializer, tags=["Admin earnings"])
+    def get(self, request):
+        return Response(EarningsDashboardSerializer(earnings_dashboard()).data)
 
 
 class AdminEarningsWithdrawalsView(APIView):

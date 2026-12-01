@@ -4,6 +4,7 @@ import pytest
 from django.conf import settings
 from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
+from django.core.management import call_command
 from django.test import override_settings
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
@@ -63,6 +64,37 @@ def test_registration_rejects_mismatched_passwords_without_creating_user():
 
     assert response.status_code == 400
     assert not User.objects.filter(email="mismatch@example.com").exists()
+
+
+def test_bootstrap_admin_creates_superuser_and_is_idempotent(monkeypatch):
+    monkeypatch.setenv("BOOTSTRAP_ADMIN_EMAIL", "bootstrap-admin@example.com")
+    monkeypatch.setenv("BOOTSTRAP_ADMIN_FULL_NAME", "Bootstrap Admin")
+    monkeypatch.setenv("BOOTSTRAP_ADMIN_PASSWORD", "Bootstrap!Passw0rd-927")
+
+    call_command("bootstrap_admin")
+    call_command("bootstrap_admin")
+
+    user = User.objects.get(email="bootstrap-admin@example.com")
+    assert user.is_superuser and user.is_staff
+    assert user.role == User.Role.ADMIN
+    assert user.check_password("Bootstrap!Passw0rd-927")
+
+
+def test_bootstrap_admin_does_not_promote_existing_user(monkeypatch):
+    existing = User.objects.create_user(
+        "existing-bootstrap@example.com",
+        "Strong!Passw0rd-987",
+        full_name="Existing User",
+    )
+    monkeypatch.setenv("BOOTSTRAP_ADMIN_EMAIL", existing.email)
+    monkeypatch.setenv("BOOTSTRAP_ADMIN_FULL_NAME", "Existing User")
+    monkeypatch.setenv("BOOTSTRAP_ADMIN_PASSWORD", "Bootstrap!Passw0rd-927")
+
+    call_command("bootstrap_admin")
+
+    existing.refresh_from_db()
+    assert not existing.is_superuser and not existing.is_staff
+    assert existing.role == User.Role.CUSTOMER
 
 
 def test_google_login_creates_customer_and_returns_tokens():

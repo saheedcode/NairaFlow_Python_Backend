@@ -8,8 +8,16 @@ and the generated OpenAPI schema.
 ## Base URL and conventions
 
 - API prefix: `/api/v1/`
+- Production backend origin: `https://nairaflow-python-backend-2.onrender.com`
+- Production API base URL: `https://nairaflow-python-backend-2.onrender.com/api/v1/`
+- The configured production frontend origin is `https://nairaflow-web.onrender.com`.
+  The deployed frontend origin must match the backend's `CORS_ALLOWED_ORIGINS`.
 - Local Vite setup: use the frontend dev server as `VITE_API_URL`; its `/api`
   proxy forwards requests to Django. Do not append `/api/v1` to `VITE_API_URL`.
+- In production, configure the frontend API client to use the complete API base
+  URL above. Keep the trailing slash and do not append another `/api/v1/`.
+- Before frontend testing, verify
+  `https://nairaflow-python-backend-2.onrender.com/healthz/` returns `200`.
 - JSON requests use `Content-Type: application/json`.
 - Authenticated requests use `Authorization: Bearer <access-token>`.
 - Money amounts are integer kobo. Do not calculate fees, balances, or statuses
@@ -24,6 +32,27 @@ and the generated OpenAPI schema.
 
 The route registrations live in [`config/urls.py`](../config/urls.py) and the
 app URL modules linked below.
+
+Example login request from a browser:
+
+```js
+const apiBaseUrl = "https://nairaflow-python-backend-2.onrender.com/api/v1/";
+
+const response = await fetch(`${apiBaseUrl}auth/login/`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ email, password }),
+});
+
+const data = await response.json();
+```
+
+Check `response.ok` before treating the request as successful. For errors,
+display `data.detail` or the field errors returned by the backend. The login
+response contains `access` and `refresh` tokens. Keep tokens in memory, attach
+the access token as a Bearer token to protected requests, and follow the
+rotation/logout behavior in the Authentication section. Never put server
+secrets (for example, payment-provider keys) in frontend environment variables.
 
 ## Authentication
 

@@ -5,6 +5,7 @@ import json
 import pytest
 from django.core.management import call_command
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 from apps.kyc.models import KYCProfile
@@ -470,3 +471,37 @@ def test_admin_concurrent_overspend_is_rejected_under_ledger_lock(fake_paystack)
             idempotency_key="admin-wd-lock-2",
             step_up_password="Str0ng!Passw0rd",
         )
+
+
+def test_admin_earnings_dashboard_returns_ledger_data_and_is_admin_only():
+    call_command("seed_system_accounts")
+    credit_platform_commission_from_settlement(1_250, reference="COMMISSION-DASHBOARD-1")
+    admin = User.objects.create_user(
+        "earnings-admin@example.com",
+        "Str0ng!Passw0rd",
+        phone="08030000075",
+        full_name="Earnings Admin",
+        role=User.Role.ADMIN,
+        is_staff=True,
+    )
+    client = APIClient()
+    client.force_authenticate(user=admin)
+
+    response = client.get("/api/v1/admin/earnings/dashboard/")
+
+    assert response.status_code == 200
+    assert response.data["summary"]["available_kobo"] == 1_250
+    assert response.data["summary"]["settled_kobo"] == 1_250
+    assert response.data["period_days"] == 30
+    assert sum(point["settled_kobo"] for point in response.data["daily_trend"]) == 1_250
+    assert response.data["recent_settlements"][0]["reference"] == "COMMISSION-DASHBOARD-1"
+    assert response.data["recent_settlements"][0]["amount_kobo"] == 1_250
+
+    customer = User.objects.create_user(
+        "earnings-customer@example.com",
+        "Str0ng!Passw0rd",
+        phone="08030000076",
+        full_name="Earnings Customer",
+    )
+    client.force_authenticate(user=customer)
+    assert client.get("/api/v1/admin/earnings/dashboard/").status_code == 403
