@@ -12,11 +12,11 @@ provider credentials, or database URLs.
 
 ## Database and service requirements
 
-The backend is configured for MySQL/MariaDB. Render's managed relational
-database is PostgreSQL, so this deployment keeps MariaDB at the external
-provider the operator already has. In Render, set `DATABASE_URL` to that
-provider's connection URL. Confirm its TLS requirements and allow Render's
-outbound IP ranges if the provider uses an IP allowlist.
+The backend supports PostgreSQL and MySQL/MariaDB. The recommended Render
+deployment uses a Render PostgreSQL database: set `DATABASE_URL` to the
+database's internal or external PostgreSQL connection URL. For an external
+database, confirm its TLS requirements and allow Render's outbound IP ranges
+if it uses an IP allowlist.
 
 The backend Blueprint creates a private Render Key Value service and wires
 `REDIS_URL` to its **internal** connection URL.
