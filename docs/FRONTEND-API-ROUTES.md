@@ -14,8 +14,9 @@ and the generated OpenAPI schema.
   The deployed frontend origin must match the backend's `CORS_ALLOWED_ORIGINS`.
 - Local Vite setup: use the frontend dev server as `VITE_API_URL`; its `/api`
   proxy forwards requests to Django. Do not append `/api/v1` to `VITE_API_URL`.
-- In production, configure the frontend API client to use the complete API base
-  URL above. Keep the trailing slash and do not append another `/api/v1/`.
+- In production, set the frontend's `VITE_API_URL` to the backend origin only
+  (`https://nairaflow-python-backend-2.onrender.com`), without a path or trailing
+  slash. The deployed frontend appends `/api/v1/` itself.
 - Before frontend testing, verify
   `https://nairaflow-python-backend-2.onrender.com/healthz/` returns `200`.
 - JSON requests use `Content-Type: application/json`.

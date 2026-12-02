@@ -23,11 +23,11 @@ services:
       - key: ALLOWED_HOSTS
         value: nairaflow-python-backend-2.onrender.com
       - key: CORS_ALLOWED_ORIGINS
-        value: https://naira-flow-frontend-p8a1.vercel.app
+        value: https://naira-flow-frontend-m5yt.vercel.app
       - key: CSRF_TRUSTED_ORIGINS
-        value: https://naira-flow-frontend-p8a1.vercel.app
+        value: https://naira-flow-frontend-m5yt.vercel.app
       - key: FRONTEND_URL
-        value: https://naira-flow-frontend-p8a1.vercel.app
+        value: https://naira-flow-frontend-m5yt.vercel.app
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: REDIS_URL
