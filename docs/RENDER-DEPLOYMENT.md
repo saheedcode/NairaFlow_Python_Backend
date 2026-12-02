@@ -1,14 +1,13 @@
 # Render deployment
 
-The backend and frontend have separate Render Blueprints:
+The backend is deployed on Render; the frontend is deployed separately on Vercel:
 
 - Backend: [`render.yaml`](../render.yaml)
-- Frontend: `render.yaml` in the frontend project root
+- Frontend: `https://naira-flow-frontend-ejdt.vercel.app`
 
-Both project folders currently need to be pushed to GitHub before Render can
-build them. Keep them as separate repositories, or place both in a monorepo
-and adjust the service root directories. Never commit `.env`, `.env.*.local`,
-provider credentials, or database URLs.
+The source repositories can be separate or part of a monorepo; configure each
+platform's project root to the appropriate folder. Never commit `.env`,
+`.env.*.local`, provider credentials, or database URLs.
 
 ## Database and service requirements
 
@@ -25,18 +24,19 @@ are supplied as environment variables in Render; do not put their values in
 this repository. `GOOGLE_CLIENT_ID` in the backend and `VITE_GOOGLE_CLIENT_ID`
 in the frontend must be the same OAuth web client ID.
 
-The example service names imply these origins:
+Current deployment origins:
 
-- API: `https://nairaflow-api.onrender.com`
-- Frontend: `https://nairaflow-web.onrender.com`
+- API: `https://nairaflow-python-backend-2.onrender.com`
+- Frontend: `https://naira-flow-frontend-ejdt.vercel.app`
 
-If Render assigns different subdomains, update `ALLOWED_HOSTS`,
+If the frontend uses a different Vercel domain or custom domain, update
 `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, and `FRONTEND_URL` on the API;
-also update `VITE_API_URL` on the frontend and redeploy it.
+also update `VITE_API_URL` on Vercel and redeploy it. `ALLOWED_HOSTS` must list
+the API's hostname, not the frontend hostname.
 
 ## Deploy order
 
-1. Push each project folder to its own GitHub repository (or configure one
+1. Push the backend and frontend to GitHub (separate repositories or a
    monorepo with the correct root directories).
 2. In Render, create a Blueprint from the backend repository and apply its
    `render.yaml`. Provide `SECRET_KEY`, `DATABASE_URL`, `GOOGLE_CLIENT_ID`,
@@ -45,9 +45,11 @@ also update `VITE_API_URL` on the frontend and redeploy it.
    `python -c "import secrets; print(secrets.token_urlsafe(64))"` and paste it
    directly into Render; never commit or share it.
 3. Confirm the API health check succeeds before deploying the frontend.
-4. Create a Blueprint from the frontend repository and apply its `render.yaml`.
-   Set `VITE_GOOGLE_CLIENT_ID` to the same web client ID. Because Vite embeds
-   `VITE_*` values at build time, redeploy after changing them.
+4. In Vercel, import the frontend repository (or set its monorepo root
+   directory), set `VITE_API_URL` to the API's complete `/api/v1/` base URL, and
+   set `VITE_GOOGLE_CLIENT_ID` to the same web client ID as the backend.
+   Because Vite embeds `VITE_*` values at build time, redeploy after changing
+   them.
 5. In Google Cloud Console, allow the deployed frontend origin as an authorized
    JavaScript origin. This ID-token flow does not use a client secret or
    redirect URI.
