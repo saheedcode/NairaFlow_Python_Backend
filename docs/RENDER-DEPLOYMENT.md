@@ -3,7 +3,7 @@
 The backend is deployed on Render; the frontend is deployed separately on Vercel:
 
 - Backend: [`render.yaml`](../render.yaml)
-- Frontend: `https://naira-flow-frontend-ejdt.vercel.app`
+- Frontend: `https://naira-flow-frontend-p8a1.vercel.app`
 
 The source repositories can be separate or part of a monorepo; configure each
 platform's project root to the appropriate folder. Never commit `.env`,
@@ -27,7 +27,7 @@ in the frontend must be the same OAuth web client ID.
 Current deployment origins:
 
 - API: `https://nairaflow-python-backend-2.onrender.com`
-- Frontend: `https://naira-flow-frontend-ejdt.vercel.app`
+- Frontend: `https://naira-flow-frontend-p8a1.vercel.app`
 
 If the frontend uses a different Vercel domain or custom domain, update
 `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, and `FRONTEND_URL` on the API;

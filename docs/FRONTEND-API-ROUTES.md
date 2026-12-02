@@ -10,7 +10,7 @@ and the generated OpenAPI schema.
 - API prefix: `/api/v1/`
 - Production backend origin: `https://nairaflow-python-backend-2.onrender.com`
 - Production API base URL: `https://nairaflow-python-backend-2.onrender.com/api/v1/`
-- The configured production frontend origin is `https://naira-flow-frontend-ejdt.vercel.app`.
+- The configured production frontend origin is `https://naira-flow-frontend-p8a1.vercel.app`.
   The deployed frontend origin must match the backend's `CORS_ALLOWED_ORIGINS`.
 - Local Vite setup: use the frontend dev server as `VITE_API_URL`; its `/api`
   proxy forwards requests to Django. Do not append `/api/v1` to `VITE_API_URL`.
