@@ -40,8 +40,8 @@ the API's hostname, not the frontend hostname.
    monorepo with the correct root directories).
 2. In Render, create a Blueprint from the backend repository and apply its
    `render.yaml`. Provide `SECRET_KEY`, `DATABASE_URL`, `GOOGLE_CLIENT_ID`,
-   `BREVO_API_KEY`, and `BREVO_SENDER_EMAIL` when prompted. Generate the
-   Django secret locally with
+   `BREVO_API_KEY`, and `BREVO_SENDER_EMAIL` when prompted. Add and verify the
+   sender in Brevo before using it. Generate the Django secret locally with
    `python -c "import secrets; print(secrets.token_urlsafe(64))"` and paste it
    directly into Render; never commit or share it.
 3. Confirm the API health check succeeds before deploying the frontend.
@@ -53,6 +53,11 @@ the API's hostname, not the frontend hostname.
 5. In Google Cloud Console, allow the deployed frontend origin as an authorized
    JavaScript origin. This ID-token flow does not use a client secret or
    redirect URI.
+
+For low-volume Gmail SMTP instead, set `EMAIL_PROVIDER=gmail` and provide
+`GMAIL_SMTP_USER` and `GMAIL_APP_PASSWORD` in Render's environment settings.
+Gmail SMTP requires a Google App Password and is subject to Google's sending
+limits and account policies.
 6. Test `/healthz/`, `/readyz/`, then complete a real Google sign-in in the
    deployed frontend.
 

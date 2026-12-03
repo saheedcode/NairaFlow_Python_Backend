@@ -16,8 +16,6 @@ REQUIRED_PRODUCTION_VARS = (
     "FRONTEND_URL",
     "GOOGLE_CLIENT_ID",
     "REDIS_URL",
-    "BREVO_API_KEY",
-    "BREVO_SENDER_EMAIL",
 )
 ORIGIN_VARS = ("CORS_ALLOWED_ORIGINS", "CSRF_TRUSTED_ORIGINS")
 MIN_SECRET_KEY_LENGTH = 50
@@ -64,8 +62,16 @@ def validate_production_env(env: Mapping[str, str]) -> list[str]:
         problems.append("FRONTEND_URL must be an https:// URL in production")
 
     email_provider = (env.get("EMAIL_PROVIDER") or "brevo").strip().lower()
-    if email_provider != "brevo":
-        problems.append("EMAIL_PROVIDER must be 'brevo' in production")
+    if email_provider == "brevo":
+        for name in ("BREVO_API_KEY", "BREVO_SENDER_EMAIL"):
+            if not (env.get(name) or "").strip():
+                problems.append(f"{name} is required when EMAIL_PROVIDER=brevo")
+    elif email_provider == "gmail":
+        for name in ("GMAIL_SMTP_USER", "GMAIL_APP_PASSWORD"):
+            if not (env.get(name) or "").strip():
+                problems.append(f"{name} is required when EMAIL_PROVIDER=gmail")
+    else:
+        problems.append("EMAIL_PROVIDER must be 'brevo' or 'gmail' in production")
 
     if (env.get("DJANGO_DEBUG") or env.get("DEBUG") or "").strip().lower() in {"1", "true", "yes", "on"}:
         problems.append("DEBUG must be off in production")

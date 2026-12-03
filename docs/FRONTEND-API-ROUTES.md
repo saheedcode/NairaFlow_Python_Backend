@@ -229,8 +229,10 @@ successful financial activity.
   sandbox acceptance testing. See [`BASELINE-TESTS.md`](./BASELINE-TESTS.md).
 - Some financial routes intentionally fail closed until provider, fee, KYC,
   admin step-up, and approval settings are configured.
-- Password-reset emails require `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, and
-  `BREVO_SENDER_EMAIL` in production. The sender must be verified in Brevo.
+- Password-reset emails in production support either Brevo
+  (`EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, and `BREVO_SENDER_EMAIL`; the sender
+  must be verified) or low-volume Gmail SMTP (`EMAIL_PROVIDER=gmail`,
+  `GMAIL_SMTP_USER`, and `GMAIL_APP_PASSWORD`).
   Configure `FRONTEND_URL` to the frontend origin; local development defaults
   to console output unless Brevo is explicitly enabled.
 

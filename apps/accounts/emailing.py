@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import json
 from html import escape
+from smtplib import SMTPException, SMTPResponseException
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import get_connection, send_mail
 
 BREVO_EMAIL_ENDPOINT = "https://api.brevo.com/v3/smtp/email"
 
@@ -60,8 +61,44 @@ def send_password_reset_email(*, email: str, name: str, uid: str, token: str) ->
             html_message=html_body,
         )
         return
+    if settings.EMAIL_PROVIDER == "gmail":
+        if not settings.GMAIL_SMTP_USER or not settings.GMAIL_APP_PASSWORD:
+            raise EmailDeliveryError("Gmail SMTP settings are incomplete.")
+
+        connection = get_connection(
+            "django.core.mail.backends.smtp.EmailBackend",
+            fail_silently=False,
+            host="smtp.gmail.com",
+            port=587,
+            username=settings.GMAIL_SMTP_USER,
+            password=settings.GMAIL_APP_PASSWORD.replace(" ", ""),
+            use_tls=True,
+            timeout=settings.GMAIL_SMTP_TIMEOUT,
+        )
+        try:
+            sent = send_mail(
+                subject,
+                text_body,
+                settings.GMAIL_SMTP_USER,
+                [email],
+                fail_silently=False,
+                html_message=html_body,
+                connection=connection,
+            )
+        except (OSError, SMTPException) as exc:
+            error_code = (
+                f", SMTP {exc.smtp_code}"
+                if isinstance(exc, SMTPResponseException)
+                else ""
+            )
+            raise EmailDeliveryError(
+                f"Gmail SMTP delivery failed ({type(exc).__name__}{error_code})."
+            ) from None
+        if sent != 1:
+            raise EmailDeliveryError("Gmail SMTP did not accept the reset email.")
+        return
     if settings.EMAIL_PROVIDER != "brevo":
-        raise EmailDeliveryError("EMAIL_PROVIDER must be either 'console' or 'brevo'.")
+        raise EmailDeliveryError("EMAIL_PROVIDER must be 'console', 'gmail', or 'brevo'.")
     if not settings.BREVO_API_KEY or not settings.BREVO_SENDER_EMAIL:
         raise EmailDeliveryError("Brevo email settings are incomplete.")
 

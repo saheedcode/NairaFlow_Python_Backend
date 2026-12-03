@@ -23,6 +23,9 @@ BREVO_API_KEY = env.str("BREVO_API_KEY", "")
 BREVO_SENDER_EMAIL = env.str("BREVO_SENDER_EMAIL", "")
 BREVO_SENDER_NAME = env.str("BREVO_SENDER_NAME", "NairaFlow")
 BREVO_API_TIMEOUT = env.int("BREVO_API_TIMEOUT", 10)
+GMAIL_SMTP_USER = env.str("GMAIL_SMTP_USER", "")
+GMAIL_APP_PASSWORD = env.str("GMAIL_APP_PASSWORD", "")
+GMAIL_SMTP_TIMEOUT = env.int("GMAIL_SMTP_TIMEOUT", 10)
 GOOGLE_CLIENT_ID = env.str("GOOGLE_CLIENT_ID", "")
 
 # --- Apps ------------------------------------------------------------------------------------------------------
