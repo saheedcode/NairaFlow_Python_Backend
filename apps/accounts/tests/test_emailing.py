@@ -1,4 +1,6 @@
 import json
+from io import BytesIO
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 import pytest
@@ -58,3 +60,29 @@ def test_password_reset_email_fails_explicitly_when_brevo_is_not_configured():
             uid="MQ",
             token="reset-token",
         )
+
+
+@override_settings(
+    EMAIL_PROVIDER="brevo",
+    BREVO_API_KEY="test-api-key",
+    BREVO_SENDER_EMAIL="no-reply@example.test",
+)
+def test_password_reset_email_includes_brevo_error_details():
+    error = HTTPError(
+        "https://api.brevo.com/v3/smtp/email",
+        400,
+        "Bad Request",
+        hdrs=None,
+        fp=BytesIO(b'{"code":"invalid_parameter","message":"Sender is not verified"}'),
+    )
+    with patch("apps.accounts.emailing.urlopen", side_effect=error):
+        with pytest.raises(
+            EmailDeliveryError,
+            match="Brevo returned HTTP 400 \\(invalid_parameter; Sender is not verified\\)",
+        ):
+            send_password_reset_email(
+                email="user@example.test",
+                name="Example User",
+                uid="MQ",
+                token="reset-token",
+            )

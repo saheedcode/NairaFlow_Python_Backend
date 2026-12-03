@@ -87,6 +87,18 @@ def send_password_reset_email(*, email: str, name: str, uid: str, token: str) ->
             if not 200 <= response.status < 300:
                 raise EmailDeliveryError(f"Brevo returned HTTP {response.status}.")
     except HTTPError as exc:
-        raise EmailDeliveryError(f"Brevo returned HTTP {exc.code}.") from None
+        try:
+            response_data = json.loads(exc.read().decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            response_data = {}
+
+        details = []
+        if isinstance(response_data, dict):
+            for key in ("code", "message"):
+                value = response_data.get(key)
+                if isinstance(value, str) and value.strip():
+                    details.append(" ".join(value.split())[:200])
+        detail = f" ({'; '.join(details)})" if details else ""
+        raise EmailDeliveryError(f"Brevo returned HTTP {exc.code}{detail}.") from None
     except (TimeoutError, URLError):
         raise EmailDeliveryError("Brevo request failed because of a network error or timeout.") from None
