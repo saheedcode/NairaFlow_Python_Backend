@@ -10,7 +10,7 @@ COPY requirements/ requirements/
 RUN pip install -r requirements/prod.txt
 
 COPY --chown=app:app . .
-RUN DJANGO_ENV=local SECRET_KEY=build-only python manage.py collectstatic --noinput && chown -R app:app /app/staticfiles
+RUN DJANGO_SETTINGS_MODULE=config.settings.base SECRET_KEY=build-only python manage.py collectstatic --noinput && chown -R app:app /app/staticfiles
 USER app
 
 EXPOSE 8000

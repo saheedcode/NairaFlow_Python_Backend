@@ -8,7 +8,7 @@ and the generated OpenAPI schema.
 ## Base URL and conventions
 
 - API prefix: `/api/v1/`
-- Production backend origin: `https://nairaflow-python-backend-2.onrender.com`
+- Production backend origin: `https://nairaflow-python-backend-2.onrender.com`    https://nairaflow-python-backend-2.onrender.com/api/docs/
 - Production API base URL: `https://nairaflow-python-backend-2.onrender.com/api/v1/`
 - The configured production frontend origin is `https://naira-flow-frontend-p8a1.vercel.app`.
   The deployed frontend origin must match the backend's `CORS_ALLOWED_ORIGINS`.
